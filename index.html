@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Wall Viewer</title>
+<style>
+body { font-family: sans-serif; }
+textarea { width: 400px; height: 220px; }
+#canvas { border: 1px solid #000; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h2>Wall Viewer</h2>
+
+<textarea id="input" placeholder="input here"></textarea><br>
+<button onclick="run()">Draw Walls</button>
+
+<br>
+<canvas id="canvas" width="600" height="600"></canvas>
+
+<script>
+let state=null;
+
+function parseInput(text){
+  const lines=text.trim().split(/\s+/);
+  let p=0;
+  const N=+lines[p++];
+  const AK=+lines[p++];
+  const AM=+lines[p++];
+  const AW=+lines[p++];
+
+  const v=[],h=[];
+  for(let i=0;i<N;i++) v.push(lines[p++]);
+  for(let i=0;i<N-1;i++) h.push(lines[p++]);
+
+  return {N,v,h};
+}
+
+function draw(){
+  const canvas=document.getElementById("canvas");
+  const ctx=canvas.getContext("2d");
+  const {N,v,h}=state;
+  const cell=canvas.width/N;
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // グリッド
+  ctx.strokeStyle="#ddd";
+  for(let i=0;i<=N;i++){
+    ctx.beginPath();
+    ctx.moveTo(0,i*cell);
+    ctx.lineTo(canvas.width,i*cell);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(i*cell,0);
+    ctx.lineTo(i*cell,canvas.height);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle="#000";
+  ctx.lineWidth=2;
+
+  // vertical walls
+  for(let i=0;i<N;i++){
+    for(let j=0;j<N-1;j++){
+      if(v[i][j]==='1'){
+        ctx.beginPath();
+        ctx.moveTo((j+1)*cell,i*cell);
+        ctx.lineTo((j+1)*cell,(i+1)*cell);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // horizontal walls
+  for(let i=0;i<N-1;i++){
+    for(let j=0;j<N;j++){
+      if(h[i][j]==='1'){
+        ctx.beginPath();
+        ctx.moveTo(j*cell,(i+1)*cell);
+        ctx.lineTo((j+1)*cell,(i+1)*cell);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function run(){
+  state=parseInput(document.getElementById("input").value);
+  draw();
+}
+</script>
+
+</body>
+</html>
